@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinephile Dynamic Center Loader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       Base & Cinematic Background
+    ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #131726 0%, #07080c 100%);
+      font-family: 'Outfit', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Ambient dynamic glow behind center */
+    .ambient-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(255, 41, 117, 0.22), rgba(0, 225, 255, 0.12), transparent 70%);
+      filter: blur(80px);
+      z-index: 0;
+      animation: pulse 3s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* =========================================
+       Loader Stage Layout
+    ========================================= */
+    .loader-stage {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+
+    /* Fixed container holding the full width of CINEPHILE */
+    .word-track {
+      display: flex;
+      gap: 12px;
+      position: relative;
+      min-height: 90px;
+      align-items: center;
+    }
+
+    /* =========================================
+       Letter Slots & Floating Transforms
+    ========================================= */
+    .letter-slot {
+      width: 52px;
+      height: 80px;
+      font-size: 4rem;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff2a5f 0%, #ff8c42 50%, #8a2be2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px rgba(255, 42, 95, 0.5));
+      opacity: 0;
+      transform: translate(0, 0) scale(1);
+      /* Smooth physics for gliding into position */
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.3s ease,
+                  filter 0.65s ease;
+      will-change: transform, opacity, filter;
+    }
+
+    /* Spotlight state: Giant in dead center */
+    .letter-slot.in-center {
+      opacity: 1;
+      filter: drop-shadow(0 0 35px rgba(255, 60, 120, 0.95)) brightness(1.2);
+    }
+
+    /* Locked and resting in its final spot */
+    .letter-slot.docked {
+      opacity: 1;
+      transform: translate(0px, 0px) scale(1) !important;
+      filter: drop-shadow(0 0 18px rgba(255, 42, 95, 0.6));
+    }
+
+    /* =========================================
+       Progress Line & Subtitle
+    ========================================= */
+    .subtitle {
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 7px;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    .progress-bar-track {
+      width: 280px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff2a5f, #ff8c42, #8a2be2);
+      border-radius: 4px;
+      transition: width 0.3s ease-out;
+      box-shadow: 0 0 12px rgba(255, 42, 95, 0.8);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <div class="loader-stage">
+    <div class="word-track" id="wordTrack"></div>
+    <div class="subtitle">Experience Cinema</div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progress"></div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_WORD = "CINEPHILE";
+    const FLIP_SPEED = 45;       // Speed of alphabet changes in milliseconds
+    const CENTER_SCALE = 2.4;    // How big the letter grows when in center
+    const SETTLE_DELAY = 120;    // Pause before gliding to place
+
+    const wordTrack = document.getElementById("wordTrack");
+    const progressBar = document.getElementById("progress");
+
+    // Pre-create all slots in the layout
+    const slots = TARGET_WORD.split("").map(() => {
+      const span = document.createElement("div");
+      span.className = "letter-slot";
+      wordTrack.appendChild(span);
+      return span;
+    });
+
+    /**
+     * Calculates the horizontal offset from current slot to center of word container
+     */
+    function getOffsetToCenter(element) {
+      const trackRect = wordTrack.getBoundingClientRect();
+      const elemRect = element.getBoundingClientRect();
+      
+      const trackCenter = trackRect.left + trackRect.width / 2;
+      const elemCenter = elemRect.left + elemRect.width / 2;
+      
+      return trackCenter - elemCenter;
+    }
+
+    /**
+     * Animates single letter:
+     * 1. Positions in screen center + scales up
+     * 2. Scrambles A -> Target Letter
+     * 3. Glides smoothly left to its home slot
+     */
+    function animateLetter(index) {
+      return new Promise((resolve) => {
+        const slot = slots[index];
+        const targetChar = TARGET_WORD[index];
+        const targetCode = targetChar.charCodeAt(0);
+        let currentCode = 'A'.charCodeAt(0);
+
+        // Compute distance needed to place this letter right in the center
+        const centerOffsetX = getOffsetToCenter(slot);
+
+        // 1. Move to Center and Scale Up
+        slot.style.transition = 'none'; // Instant jump to center before rolling
+        slot.style.transform = `translate(${centerOffsetX}px, 0px) scale(${CENTER_SCALE})`;
+        slot.textContent = 'A';
+        slot.classList.add("in-center");
+
+        // Force reflow so transition works smoothly later
+        slot.offsetHeight;
+
+        // 2. Roll through alphabet: A -> Target Letter
+        const scrambleInterval = setInterval(() => {
+          slot.textContent = String.fromCharCode(currentCode);
+
+          if (currentCode >= targetCode) {
+            clearInterval(scrambleInterval);
+            slot.textContent = targetChar;
+
+            // Update Progress Bar
+            const progress = ((index + 1) / TARGET_WORD.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // 3. Glide back to target position
+            setTimeout(() => {
+              slot.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.65s ease';
+              slot.classList.remove("in-center");
+              slot.classList.add("docked");
+
+              // Wait for glide transition to finish before moving to next letter
+              setTimeout(resolve, 380);
+            }, SETTLE_DELAY);
+
+          } else {
+            currentCode++;
+          }
+        }, FLIP_SPEED);
+      });
+    }
+
+    /**
+     * Master sequence loop
+     */
+    async function startCinematicLoader() {
+      // Reset state
+      slots.forEach(slot => {
+        slot.textContent = "";
+        slot.className = "letter-slot";
+        slot.style.transform = "none";
+      });
+      progressBar.style.width = "0%";
+
+      // Run each letter one after another
+      for (let i = 0; i < TARGET_WORD.length; i++) {
+        await animateLetter(i);
+      }
+
+      // Loop after 3 seconds of showing completed word
+      setTimeout(startCinematicLoader, 3000);
+    }
+
+    // Launch on load
+    window.addEventListener("DOMContentLoaded", startCinematicLoader);
+  </script>
+</body>
+</html>
