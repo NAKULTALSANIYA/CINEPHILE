@@ -3,214 +3,968 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cinephile Loader</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap" rel="stylesheet">
+  <title>CINEPHILE — Premium Cinematic Universe</title>
 
-  <style>
-    /* =========================================
-       Base & Layout Styling
-    ========================================= */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Cinzel:wght@700;900&display=swap" rel="stylesheet" />
 
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      background: radial-gradient(circle at center, #141724 0%, #08090d 100%);
-      font-family: 'Outfit', sans-serif;
-      overflow: hidden;
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              red: '#E50914',
+              'red-hover': '#F40612',
+              purple: '#8B5CF6',
+              bg: '#08090D',
+              surface: '#11131A',
+              card: '#181B24'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            cinematic: ['Cinzel', 'serif'],
+            outfit: ['Outfit', 'sans-serif']
+          }
+        }
+      }
     }
+  </script>
 
-    /* Ambient background glow */
-    .glow-bg {
-      position: absolute;
-      width: 450px;
-      height: 450px;
-      background: radial-gradient(circle, rgba(255, 65, 108, 0.18), rgba(255, 75, 43, 0.12), transparent 70%);
-      filter: blur(80px);
-      z-index: 0;
-      animation: pulseGlow 4s ease-in-out infinite alternate;
-    }
-
-    @keyframes pulseGlow {
-      0% { transform: scale(0.9); opacity: 0.7; }
-      100% { transform: scale(1.15); opacity: 1; }
-    }
-
-    /* =========================================
-       Loader Container
-    ========================================= */
-    .loader-wrapper {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 22px;
-    }
-
-    .word-container {
-      display: flex;
-      gap: 10px;
-      padding: 10px 20px;
-    }
-
-    /* =========================================
-       Individual Letters Styling
-    ========================================= */
-    .letter-slot {
-      display: inline-block;
-      width: 70px;
-      font-size: 6.8rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      text-align: center;
-      background: linear-gradient(135deg, #ff0844 0%, #ffb199 50%, #7f00ff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 16px rgba(255, 50, 100, 0.45));
-      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    /* Rolling animation highlight */
-    .letter-slot.rolling {
-      opacity: 0.75;
-      transform: translateY(-2px) scale(0.95);
-      filter: blur(0.6px) drop-shadow(0 0 12px rgba(255, 255, 255, 0.3));
-    }
-
-    /* Pop effect when a letter finalizes */
-    .letter-slot.locked {
-      animation: lockBounce 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-
-    @keyframes lockBounce {
-      0% { transform: scale(0.7); opacity: 0.5; }
-      60% { transform: scale(1.25); filter: drop-shadow(0 0 24px rgba(255, 100, 150, 0.8)); }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    /* =========================================
-       Subtext & Progress Line
-    ========================================= */
-    .status-text {
-      color: rgba(255, 255, 255, 0.5);
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 6px;
-      text-transform: uppercase;
-    }
-
-    .progress-bar-track {
-      width: 240px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: 5px;
-    }
-
-    .progress-bar-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #ff0844, #ff4b2b, #9b51e0);
-      border-radius: 4px;
-      transition: width 0.15s ease-out;
-      box-shadow: 0 0 12px rgba(255, 75, 43, 0.8);
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body class="bg-[#08090D] text-white selection:bg-[#E50914] selection:text-white overflow-x-hidden">
 
-  <div class="glow-bg"></div>
-
-  <div class="loader-wrapper">
-    <div class="word-container" id="word"></div>
-    <div class="status-text">Curating Cinematic Universe</div>
-    <div class="progress-bar-track">
-      <div class="progress-bar-fill" id="progress"></div>
+  <div id="cinephile-intro-loader" class="fixed inset-0 z-[999999] flex flex-col justify-center items-center bg-[#08090D] overflow-hidden select-none transition-all duration-700">
+    <div class="glow-bg"></div>
+    <div class="loader-wrapper">
+      <div class="word-container" id="loader-word">
+        <span class="letter-slot" id="slot-0">C</span>
+        <span class="letter-slot" id="slot-1">I</span>
+        <span class="letter-slot" id="slot-2">N</span>
+        <span class="letter-slot" id="slot-3">E</span>
+        <span class="letter-slot" id="slot-4">P</span>
+        <span class="letter-slot" id="slot-5">H</span>
+        <span class="letter-slot" id="slot-6">I</span>
+        <span class="letter-slot" id="slot-7">L</span>
+        <span class="letter-slot" id="slot-8">E</span>
+      </div>
+      <div class="status-text">Curating Cinematic Universe</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="loader-progress"></div>
+      </div>
     </div>
   </div>
 
-  <script>
-    const TARGET_WORD = "CINEPHILE";
-    const STEP_SPEED = 40; // Milliseconds per alphabet flip (lower = faster)
-    const PAUSE_BETWEEN_LETTERS = 100; // Small delay before moving to next letter
+  <header id="main-nav" class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <div class="flex items-center gap-8">
+        <a href="#" class="nav-link-btn flex items-center gap-2 group" data-view="home">
+          <span class="font-cinematic font-black text-2xl sm:text-3xl tracking-wider text-white group-hover:text-red-500 transition">
+            CINE<span class="text-[#E50914]">PHILE</span>
+          </span>
+        </a>
 
-    const wordContainer = document.getElementById("word");
-    const progressBar = document.getElementById("progress");
+        <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-zinc-300">
+          <button class="nav-link-btn text-white hover:text-white transition py-2 focus:outline-none" data-view="home">Home</button>
+          <button class="nav-link-btn hover:text-white transition py-2 focus:outline-none" data-view="movies">Movies</button>
+          <button class="nav-link-btn hover:text-white transition py-2 focus:outline-none" data-view="series">TV Shows</button>
+          <button class="nav-link-btn hover:text-white transition py-2 focus:outline-none" data-view="watchlist">My List</button>
+          
+          <div class="relative">
+            <button id="categories-btn" class="hover:text-white transition flex items-center gap-1 py-2 focus:outline-none">
+              <span>Categories</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="categories-dropdown" class="hidden absolute top-full left-0 mt-2 w-64 p-3 bg-[#11131A] border border-white/15 rounded-xl shadow-2xl backdrop-blur-xl z-50 grid grid-cols-2 gap-1.5 text-xs font-medium">
+              <button class="text-left p-2 rounded-lg hover:bg-white/10 hover:text-white transition" data-genre="Action" data-type="movies">Action</button>
+              <button class="text-left p-2 rounded-lg hover:bg-white/10 hover:text-white transition" data-genre="Sci-Fi" data-type="movies">Sci-Fi</button>
+              <button class="text-left p-2 rounded-lg hover:bg-white/10 hover:text-white transition" data-genre="Drama" data-type="movies">Drama</button>
+              <button class="text-left p-2 rounded-lg hover:bg-white/10 hover:text-white transition" data-genre="Crime" data-type="movies">Crime</button>
+              <button class="text-left p-2 rounded-lg hover:bg-white/10 hover:text-white transition" data-genre="Anime" data-type="series">Anime</button>
+              <button class="text-left p-2 rounded-lg hover:bg-white/10 hover:text-white transition" data-genre="Documentary" data-type="series">Documentary</button>
+            </div>
+          </div>
+        </nav>
+      </div>
 
-    // Initialize letter slots with empty space
-    const slots = TARGET_WORD.split("").map(() => {
-      const span = document.createElement("span");
-      span.className = "letter-slot";
-      span.textContent = "";
-      wordContainer.appendChild(span);
-      return span;
-    });
+      <div class="flex items-center gap-3 sm:gap-5">
+        <button class="btn-open-search p-2 rounded-full hover:bg-white/10 text-zinc-300 hover:text-white transition flex items-center gap-2 focus:outline-none" title="Search">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <span class="text-xs text-zinc-400 font-mono hidden lg:inline-block border border-white/15 px-1.5 py-0.5 rounded">/</span>
+        </button>
 
-    /**
-     * Animates a single letter from 'A' up to the target letter
-     */
-    function animateLetter(index) {
-      return new Promise((resolve) => {
-        const targetChar = TARGET_WORD[index];
-        const targetCode = targetChar.charCodeAt(0);
-        let currentCode = 'A'.charCodeAt(0);
-        
-        const slot = slots[index];
-        slot.classList.add("rolling");
+        <button id="mobile-menu-toggle" class="md:hidden p-2 rounded-lg hover:bg-white/10 text-zinc-300 focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
 
-        const interval = setInterval(() => {
-          slot.textContent = String.fromCharCode(currentCode);
+    <div id="mobile-menu-drawer" class="hidden md:hidden px-4 pt-2 pb-6 bg-[#08090D]/95 border-b border-white/10 backdrop-blur-2xl flex-col gap-3 text-base font-semibold">
+      <button class="nav-link-btn text-left px-3 py-2 rounded-lg bg-white/10 text-white" data-view="home">Home</button>
+      <button class="nav-link-btn text-left px-3 py-2 rounded-lg text-zinc-300 hover:bg-white/5" data-view="movies">Movies</button>
+      <button class="nav-link-btn text-left px-3 py-2 rounded-lg text-zinc-300 hover:bg-white/5" data-view="series">TV Shows</button>
+      <button class="nav-link-btn text-left px-3 py-2 rounded-lg text-zinc-300 hover:bg-white/5" data-view="watchlist">My List</button>
+    </div>
+  </header>
 
-          if (currentCode >= targetCode) {
-            clearInterval(interval);
-            slot.textContent = targetChar;
-            slot.classList.remove("rolling");
-            slot.classList.add("locked");
+  <div id="global-search-modal" class="fixed inset-0 z-[1000] flex flex-col items-center justify-start pt-20 px-4 modal-backdrop opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="drawer-content w-full max-w-2xl bg-[#11131A] border border-white/15 rounded-2xl overflow-hidden shadow-2xl transition-all">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-white/10 bg-[#181B24]">
+        <svg class="w-5 h-5 text-[#E50914] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input 
+          type="text" 
+          id="global-search-input" 
+          placeholder="Search movies, TV shows, actors, directors, genres..." 
+          class="w-full bg-transparent text-white placeholder-zinc-500 text-base focus:outline-none"
+          autocomplete="off"
+        />
+        <button id="close-search-btn" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-3 border-b border-white/5 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+        <span class="text-zinc-500 text-[11px] font-semibold uppercase tracking-wider shrink-0">Popular:</span>
+        <button class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 transition" onclick="triggerSearchDrawer('Oppenheimer'); document.getElementById('global-search-input').value='Oppenheimer';">Oppenheimer</button>
+        <button class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 transition" onclick="triggerSearchDrawer('Dune'); document.getElementById('global-search-input').value='Dune';">Dune</button>
+        <button class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 transition" onclick="triggerSearchDrawer('Nolan'); document.getElementById('global-search-input').value='Nolan';">Nolan</button>
+        <button class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 transition" onclick="triggerSearchDrawer('Anime'); document.getElementById('global-search-input').value='Anime';">Anime</button>
+      </div>
+
+      <div id="global-search-results" class="max-h-[60vh] overflow-y-auto p-4 flex flex-col gap-2">
+        <div class="text-center py-8 text-zinc-500 text-sm">
+          Type to search the universe...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="view-container" class="min-h-screen">
+    <div id="view-detail" class="view-panel hidden min-h-screen">
+      
+      <div class="relative w-full min-h-[60vh] sm:min-h-[72vh] flex items-end justify-start overflow-hidden pt-20">
+        <div class="absolute inset-0 z-0">
+          <img id="detail-backdrop" src="" alt="Backdrop" class="w-full h-full object-cover filter brightness-[0.7]" />
+          <div class="absolute inset-0 hero-vignette-left"></div>
+          <div class="absolute inset-0 hero-gradient-overlay"></div>
+          <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#08090D] to-transparent"></div>
+        </div>
+
+        <div class="absolute top-24 left-4 sm:left-8 z-30">
+          <button id="detail-back-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/60 hover:bg-black/90 text-white text-xs sm:text-sm font-bold backdrop-blur-md border border-white/20 transition hover:scale-105 shadow-xl">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            <span>Back</span>
+          </button>
+        </div>
+
+        <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 w-full">
+          <div class="max-w-3xl">
+            <div id="detail-awards-banner" class="mb-3 hidden"></div>
+            <span id="detail-tagline" class="text-xs sm:text-sm font-bold text-[#E50914] tracking-widest uppercase block mb-1"></span>
+            <h1 id="detail-title" class="text-3xl sm:text-6xl font-black text-white tracking-tight leading-tight drop-shadow-2xl mb-4"></h1>
             
-            // Update progress bar percentage
-            const progressPercent = ((index + 1) / TARGET_WORD.length) * 100;
-            progressBar.style.width = `${progressPercent}%`;
+            <div id="detail-badges-row" class="flex items-center gap-2 sm:gap-3 flex-wrap text-xs sm:text-sm text-zinc-300 font-medium mb-6"></div>
 
-            setTimeout(resolve, PAUSE_BETWEEN_LETTERS);
-          } else {
-            currentCode++;
-          }
-        }, STEP_SPEED);
-      });
-    }
+            <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+              <button id="detail-play-btn" class="px-6 py-3 rounded-xl bg-[#E50914] hover:bg-[#F40612] text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-red-950/40 transition hover:scale-105">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>Play Trailer</span>
+              </button>
+              <button id="detail-list-btn" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center gap-2 transition border border-white/15 backdrop-blur-md hover:scale-105">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>Add to My List</span>
+              </button>
+              <button id="detail-share-btn" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center gap-2 transition border border-white/15 backdrop-blur-md hover:scale-105">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                <span>Share Title</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    /**
-     * Loops through each letter in sequence
-     */
-    async function startCinephileLoader() {
-      // Clear before start
-      slots.forEach(slot => {
-        slot.textContent = "";
-        slot.className = "letter-slot";
-      });
-      progressBar.style.width = "0%";
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          
+          <div class="lg:col-span-8 flex flex-col gap-10">
+            
+            <section class="flex flex-col gap-4">
+              <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+                <span>Storyline & Synopsis</span>
+              </h2>
+              <p id="detail-storyline" class="text-base sm:text-lg text-zinc-300 leading-relaxed font-normal"></p>
+              
+              <div id="detail-moods" class="flex items-center gap-2 flex-wrap pt-1"></div>
 
-      // Run sequence letter by letter
-      for (let i = 0; i < TARGET_WORD.length; i++) {
-        await animateLetter(i);
-      }
+              <div id="detail-advisory-box" class="p-4 rounded-xl bg-[#181B24] border border-white/10 text-xs sm:text-sm text-zinc-400 flex items-start gap-3 mt-2">
+                <svg class="w-5 h-5 text-[#E5A914] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div>
+                  <span class="text-white font-bold block mb-0.5">Content Advisory</span>
+                  <span id="detail-advisory-text"></span>
+                </div>
+              </div>
+            </section>
 
-      // Loop after 2.5 seconds (or remove to trigger your page transition)
-      setTimeout(startCinephileLoader, 2500);
-    }
+            <section class="flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                  <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+                  <span>Top Billed Cast & Characters</span>
+                </h2>
+                <span class="text-xs text-zinc-500 font-medium hidden sm:inline-block">Click any actor to explore filmography</span>
+              </div>
+              <div id="detail-cast-grid" class="flex overflow-x-auto gap-3.5 pb-4 pt-1 px-1 no-scrollbar snap-x scroll-smooth"></div>
+            </section>
 
-    // Start on load
-    window.addEventListener("DOMContentLoaded", startCinephileLoader);
-  </script>
+            <section class="flex flex-col gap-4">
+              <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#8B5CF6] rounded-full"></span>
+                <span>Creative Vision & Key Creators</span>
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded-xl bg-[#11131A] border border-white/10">
+                  <span class="text-zinc-500 font-bold text-xs uppercase tracking-wider block mb-1">Director</span>
+                  <span id="detail-director" class="text-white font-bold text-base sm:text-lg block"></span>
+                </div>
+                <div class="p-4 rounded-xl bg-[#11131A] border border-white/10">
+                  <span class="text-zinc-500 font-bold text-xs uppercase tracking-wider block mb-1">Screenplay / Writers</span>
+                  <span id="detail-writers" class="text-white font-bold text-base sm:text-lg block"></span>
+                </div>
+                <div class="p-4 rounded-xl bg-[#11131A] border border-white/10">
+                  <span class="text-zinc-500 font-bold text-xs uppercase tracking-wider block mb-1">Cinematography (Director of Photography)</span>
+                  <span id="detail-cinematography" class="text-white font-bold text-base sm:text-lg block"></span>
+                </div>
+                <div class="p-4 rounded-xl bg-[#11131A] border border-white/10">
+                  <span class="text-zinc-500 font-bold text-xs uppercase tracking-wider block mb-1">Original Score / Composer</span>
+                  <span id="detail-music" class="text-white font-bold text-base sm:text-lg block"></span>
+                </div>
+                <div class="p-4 rounded-xl bg-[#11131A] border border-white/10">
+                  <span class="text-zinc-500 font-bold text-xs uppercase tracking-wider block mb-1">Producers</span>
+                  <span id="detail-producers" class="text-white font-bold text-base sm:text-lg block"></span>
+                </div>
+                <div class="p-4 rounded-xl bg-[#11131A] border border-white/10">
+                  <span class="text-zinc-500 font-bold text-xs uppercase tracking-wider block mb-1">Studio / Production Company</span>
+                  <span id="detail-studio" class="text-white font-bold text-base sm:text-lg block"></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="flex flex-col gap-4">
+              <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#E5A914] rounded-full"></span>
+                <span>Mastering & Production Specifications</span>
+              </h2>
+              <div id="detail-specs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            </section>
+
+            <section class="flex flex-col gap-4">
+              <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-amber-500 rounded-full"></span>
+                <span>Behind The Scenes & Trivia</span>
+              </h2>
+              <div class="p-5 rounded-2xl bg-[#181B24] border border-white/10 flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[#E5A914] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                </div>
+                <p id="detail-trivia" class="text-sm sm:text-base text-zinc-300 leading-relaxed font-normal"></p>
+              </div>
+            </section>
+
+            <section id="detail-series-section" class="flex flex-col gap-4 hidden">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                  <span class="w-1.5 h-5 bg-[#8B5CF6] rounded-full"></span>
+                  <span>Season & Episode Guide</span>
+                </h2>
+                <select id="detail-season-select" class="px-4 py-2 bg-[#181B24] border border-white/15 rounded-xl text-xs sm:text-sm font-semibold text-white focus:outline-none"></select>
+              </div>
+              <div id="detail-episode-list" class="flex flex-col gap-3"></div>
+            </section>
+
+            <section class="flex flex-col gap-4 pt-6 border-t border-white/10">
+              <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+                <span>More Like This</span>
+              </h2>
+              <div id="detail-similar-grid" class="flex overflow-x-auto gap-4 sm:gap-6 pb-4 pt-1 px-1 no-scrollbar snap-x scroll-smooth"></div>
+            </section>
+
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col gap-6">
+            <div class="sticky top-28 flex flex-col gap-6">
+              
+              <div class="w-full aspect-[2/3] max-w-[280px] mx-auto rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-[#181B24]">
+                <img id="detail-poster" src="" alt="Poster" class="w-full h-full object-cover" />
+              </div>
+
+              <div class="p-6 rounded-2xl bg-[#11131A] border border-white/10 flex flex-col gap-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white pb-3 border-b border-white/10">Quick Facts</h3>
+                
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500 font-semibold uppercase tracking-wider">Release Date</span>
+                  <span id="sidebar-release-date" class="text-white font-bold"></span>
+                </div>
+
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500 font-semibold uppercase tracking-wider">Origin Country</span>
+                  <span id="sidebar-country" class="text-white font-bold"></span>
+                </div>
+
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500 font-semibold uppercase tracking-wider">Original Language</span>
+                  <span id="sidebar-language" class="text-white font-bold"></span>
+                </div>
+
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500 font-semibold uppercase tracking-wider">Audience Score</span>
+                  <span id="sidebar-audience" class="text-amber-400 font-bold"></span>
+                </div>
+
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500 font-semibold uppercase tracking-wider">Sound Mix</span>
+                  <span id="sidebar-audio" class="text-white font-bold"></span>
+                </div>
+
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500 font-semibold uppercase tracking-wider">Maturity Rating</span>
+                  <span id="sidebar-maturity" class="text-white font-bold px-1.5 py-0.5 rounded border border-white/20"></span>
+                </div>
+
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500 font-semibold uppercase tracking-wider">Box Office Worldwide</span>
+                  <span id="sidebar-boxoffice" class="text-white font-bold truncate max-w-[150px] text-right"></span>
+                </div>
+
+                <div class="pt-2 border-t border-white/10">
+                  <span class="text-zinc-500 font-semibold uppercase tracking-wider block text-xs mb-2">Genres</span>
+                  <div id="sidebar-genres" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="view-home" class="view-panel">
+      <section id="hero-section" class="relative w-full min-h-[82vh] sm:min-h-[90vh] flex items-center justify-start overflow-hidden pt-20">
+        <div class="absolute inset-0 z-0 overflow-hidden">
+          <img id="hero-backdrop" src="" alt="Hero Backdrop" class="w-full h-full object-cover filter brightness-[0.75] transition-all duration-700" />
+          <div class="absolute inset-0 hero-vignette-left z-10"></div>
+          <div class="absolute inset-0 hero-gradient-overlay z-10"></div>
+        </div>
+
+        <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
+          <div class="max-w-2xl lg:max-w-3xl">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-2 h-2 rounded-full bg-[#E50914] animate-ping"></span>
+              <span id="hero-tagline" class="text-xs sm:text-sm font-bold tracking-widest text-[#E50914] uppercase">PREMIUM CINEMA</span>
+            </div>
+
+            <div id="hero-awards-ribbon" class="mb-3 hidden"></div>
+
+            <h1 id="hero-title" class="text-4xl sm:text-6xl font-black text-white tracking-tight leading-tight mb-4 drop-shadow-2xl"></h1>
+            <div id="hero-meta" class="flex items-center gap-3 sm:gap-4 flex-wrap text-sm font-medium mb-3"></div>
+            <div id="hero-genres" class="flex items-center gap-2 flex-wrap mb-4"></div>
+            <p id="hero-description" class="text-sm sm:text-base text-zinc-300 line-clamp-3 leading-relaxed mb-8 max-w-xl"></p>
+
+            <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+              <button id="hero-details-btn" class="px-7 py-3.5 rounded-xl bg-[#E50914] hover:bg-[#F40612] text-white font-bold text-sm flex items-center gap-2 transition shadow-xl shadow-red-900/50 hover:scale-105">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>View Full Details</span>
+              </button>
+              <button id="hero-trailer-btn" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center gap-2 transition border border-white/15 backdrop-blur-md hover:scale-105">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>Watch Trailer</span>
+              </button>
+              <button id="hero-list-btn" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center gap-2 transition border border-white/15 backdrop-blur-md hover:scale-105">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>My List</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="absolute bottom-6 right-6 sm:right-12 z-30 flex items-center gap-4">
+          <div id="hero-dots" class="flex items-center gap-1.5"></div>
+          <div class="flex items-center gap-2">
+            <button id="hero-prev-arrow" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition border border-white/15 backdrop-blur-md">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button id="hero-next-arrow" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition border border-white/15 backdrop-blur-md">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-12">
+        
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Top 10 Trending Today</h2>
+            </div>
+            <button class="nav-link-btn text-xs sm:text-sm text-[#E50914] hover:underline font-semibold" data-view="movies">Explore All</button>
+          </div>
+          <div class="swiper-container-wrap relative">
+            <div class="swiper" id="carousel-trending">
+              <div class="swiper-wrapper" id="row-trending"></div>
+            </div>
+            <div class="swiper-button-prev" id="btn-trend-prev"></div>
+            <div class="swiper-button-next" id="btn-trend-next"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Popular Movies</h2>
+            </div>
+            <button class="nav-link-btn text-xs sm:text-sm text-zinc-400 hover:text-white" data-view="movies">See More</button>
+          </div>
+          <div class="swiper-container-wrap relative">
+            <div class="swiper" id="carousel-pop-movies">
+              <div class="swiper-wrapper" id="row-popular-movies"></div>
+            </div>
+            <div class="swiper-button-prev" id="btn-pm-prev"></div>
+            <div class="swiper-button-next" id="btn-pm-next"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-[#8B5CF6] rounded-full"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Top Rated TV Shows & Web Series</h2>
+            </div>
+            <button class="nav-link-btn text-xs sm:text-sm text-zinc-400 hover:text-white" data-view="series">See More</button>
+          </div>
+          <div class="swiper-container-wrap relative">
+            <div class="swiper" id="carousel-top-series">
+              <div class="swiper-wrapper" id="row-top-series"></div>
+            </div>
+            <div class="swiper-button-prev" id="btn-ts-prev"></div>
+            <div class="swiper-button-next" id="btn-ts-next"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">CINEPHILE Originals</h2>
+            </div>
+          </div>
+          <div class="swiper-container-wrap relative">
+            <div class="swiper" id="carousel-originals">
+              <div class="swiper-wrapper" id="row-originals"></div>
+            </div>
+            <div class="swiper-button-prev" id="btn-orig-prev"></div>
+            <div class="swiper-button-next" id="btn-orig-next"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-amber-500 rounded-full"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Indian Cinema & Blockbusters</h2>
+            </div>
+          </div>
+          <div class="swiper-container-wrap relative">
+            <div class="swiper" id="carousel-indian">
+              <div class="swiper-wrapper" id="row-indian"></div>
+            </div>
+            <div class="swiper-button-prev" id="btn-ind-prev"></div>
+            <div class="swiper-button-next" id="btn-ind-next"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-[#8B5CF6] rounded-full"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Sci-Fi & Cyberpunk</h2>
+            </div>
+          </div>
+          <div class="swiper-container-wrap relative">
+            <div class="swiper" id="carousel-scifi">
+              <div class="swiper-wrapper" id="row-scifi"></div>
+            </div>
+            <div class="swiper-button-prev" id="btn-sci-prev"></div>
+            <div class="swiper-button-next" id="btn-sci-next"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-rose-500 rounded-full"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Anime Masterpieces</h2>
+            </div>
+          </div>
+          <div class="swiper-container-wrap relative">
+            <div class="swiper" id="carousel-anime">
+              <div class="swiper-wrapper" id="row-anime"></div>
+            </div>
+            <div class="swiper-button-prev" id="btn-ani-prev"></div>
+            <div class="swiper-button-next" id="btn-ani-next"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Award-Winning Documentaries</h2>
+            </div>
+          </div>
+          <div class="swiper-container-wrap relative">
+            <div class="swiper" id="carousel-doc">
+              <div class="swiper-wrapper" id="row-documentaries"></div>
+            </div>
+            <div class="swiper-button-prev" id="btn-doc-prev"></div>
+            <div class="swiper-button-next" id="btn-doc-next"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div id="view-movies" class="view-panel hidden pt-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-2 h-2 rounded-full bg-[#E50914] animate-pulse"></span>
+              <span class="text-xs font-bold text-[#E50914] tracking-widest uppercase">FEATURE FILMS</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Cinema & Movies</h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">Acclaimed blockbusters, indie triumphs, and timeless cinematic masterpieces.</p>
+          </div>
+
+          <div class="flex items-center gap-2 p-1 bg-[#11131A] border border-white/10 rounded-xl">
+            <button id="movies-view-carousel-btn" class="movies-tab-btn px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-[#E50914] text-white shadow-lg">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+              <span>Carousel View</span>
+            </button>
+            <button id="movies-view-grid-btn" class="movies-tab-btn px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-transparent text-zinc-400 hover:text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              <span>Card Grid View</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="movies-carousel-view" class="space-y-12">
+          
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Top Trending Movies</h2>
+              </div>
+              <span class="text-xs text-zinc-500 font-semibold">Ranked by Global Popularity</span>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-movies-trending">
+                <div class="swiper-wrapper" id="row-movies-trending"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-amber-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Top Rated Masterpieces (IMDb 8.5+)</h2>
+              </div>
+              <span class="text-xs text-zinc-500 font-semibold">Critically Acclaimed</span>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-movies-top-rated">
+                <div class="swiper-wrapper" id="row-movies-top-rated"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">High-Octane Action & Adventure</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-movies-action">
+                <div class="swiper-wrapper" id="row-movies-action"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#8B5CF6] rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Sci-Fi & Cyberpunk Visions</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-movies-scifi">
+                <div class="swiper-wrapper" id="row-movies-scifi"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-rose-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Gripping Thrillers & Crime Epics</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-movies-thriller">
+                <div class="swiper-wrapper" id="row-movies-thriller"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-blue-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Drama, Biography & History</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-movies-drama">
+                <div class="swiper-wrapper" id="row-movies-drama"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">International & Indian Blockbusters</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-movies-international">
+                <div class="swiper-wrapper" id="row-movies-international"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+        </div>
+
+        <div id="movies-grid-view" class="hidden">
+          <div class="p-4 rounded-xl bg-[#11131A] border border-white/10 flex items-center gap-3 flex-wrap mb-8">
+            <input 
+              type="text" 
+              id="movies-search-input" 
+              placeholder="Search movie titles..." 
+              class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#E50914] min-w-[180px] flex-1 sm:flex-initial"
+            />
+            <select id="movies-filter-genre" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="all">All Genres</option>
+            </select>
+            <select id="movies-filter-language" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="all">All Languages</option>
+            </select>
+            <select id="movies-filter-year" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="all">All Years</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="1970-2021">Pre-2022</option>
+            </select>
+            <select id="movies-filter-rating" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="0">Any Rating</option>
+              <option value="8.5">★ 8.5+</option>
+              <option value="8.0">★ 8.0+</option>
+            </select>
+            <select id="movies-filter-sort" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="popularity">Popularity</option>
+              <option value="rating">Highest Rated</option>
+              <option value="latest">Latest</option>
+              <option value="title">A-Z</option>
+            </select>
+            <button id="movies-reset-btn" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/15 text-xs text-zinc-300 font-medium transition">Reset</button>
+            <span id="movies-results-count" class="text-xs text-zinc-500 font-semibold ml-auto"></span>
+          </div>
+
+          <div id="movies-empty-state" class="hidden text-center py-16 text-zinc-500 text-sm">No movies match these filters.</div>
+          <div id="movies-catalog-grid" class="flex overflow-x-auto gap-4 sm:gap-6 pb-4 pt-1 px-1 no-scrollbar snap-x scroll-smooth"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="view-series" class="view-panel hidden pt-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-2 h-2 rounded-full bg-[#8B5CF6] animate-pulse"></span>
+              <span class="text-xs font-bold text-[#8B5CF6] tracking-widest uppercase">SERIALIZED TV</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">TV Shows & Web Series</h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">Multi-season prestige sagas, anime series, acclaimed docuseries, and original productions.</p>
+          </div>
+
+          <div class="flex items-center gap-2 p-1 bg-[#11131A] border border-white/10 rounded-xl">
+            <button id="series-view-carousel-btn" class="series-tab-btn px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-[#8B5CF6] text-white shadow-lg">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+              <span>Carousel View</span>
+            </button>
+            <button id="series-view-grid-btn" class="series-tab-btn px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-transparent text-zinc-400 hover:text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              <span>Card Grid View</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="series-carousel-view" class="space-y-12">
+          
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#8B5CF6] rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Top Trending Web Series</h2>
+              </div>
+              <span class="text-xs text-zinc-500 font-semibold">Ranked by Streaming Activity</span>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-series-trending">
+                <div class="swiper-wrapper" id="row-series-trending"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-amber-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Top Rated Masterpieces (IMDb 8.7+)</h2>
+              </div>
+              <span class="text-xs text-zinc-500 font-semibold">Prestige Television</span>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-series-top-rated">
+                <div class="swiper-wrapper" id="row-series-top-rated"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-rose-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Crime, Mystery & Psychological Thrillers</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-series-thriller">
+                <div class="swiper-wrapper" id="row-series-thriller"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-[#8B5CF6] rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Sci-Fi, Supernatural & Future Sagas</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-series-scifi">
+                <div class="swiper-wrapper" id="row-series-scifi"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-blue-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Prestige Drama & Epic Sagas</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-series-drama">
+                <div class="swiper-wrapper" id="row-series-drama"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-orange-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Anime & Groundbreaking Animation</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-series-anime">
+                <div class="swiper-wrapper" id="row-series-anime"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
+                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Acclaimed Docuseries & Real-World Sagas</h2>
+              </div>
+            </div>
+            <div class="swiper-container-wrap relative">
+              <div class="swiper" id="carousel-series-doc">
+                <div class="swiper-wrapper" id="row-series-doc"></div>
+              </div>
+              <div class="swiper-button-prev"></div>
+              <div class="swiper-button-next"></div>
+            </div>
+          </section>
+
+        </div>
+
+        <div id="series-grid-view" class="hidden">
+          <div class="p-4 rounded-xl bg-[#11131A] border border-white/10 flex items-center gap-3 flex-wrap mb-8">
+            <input 
+              type="text" 
+              id="series-search-input" 
+              placeholder="Search series titles..." 
+              class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6] min-w-[180px] flex-1 sm:flex-initial"
+            />
+            <select id="series-filter-genre" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="all">All Genres</option>
+            </select>
+            <select id="series-filter-language" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="all">All Languages</option>
+            </select>
+            <select id="series-filter-year" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="all">All Years</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2010-2022">Pre-2023</option>
+            </select>
+            <select id="series-filter-rating" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="0">Any Rating</option>
+              <option value="8.8">★ 8.8+</option>
+              <option value="8.4">★ 8.4+</option>
+            </select>
+            <select id="series-filter-sort" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-lg text-xs text-zinc-200 focus:outline-none">
+              <option value="popularity">Popularity</option>
+              <option value="rating">Highest Rated</option>
+              <option value="latest">Latest</option>
+            </select>
+            <button id="series-reset-btn" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/15 text-xs text-zinc-300 font-medium transition">Reset</button>
+            <span id="series-results-count" class="text-xs text-zinc-500 font-semibold ml-auto"></span>
+          </div>
+
+          <div id="series-empty-state" class="hidden text-center py-16 text-zinc-500 text-sm">No series match these filters.</div>
+          <div id="series-catalog-grid" class="flex overflow-x-auto gap-4 sm:gap-6 pb-4 pt-1 px-1 no-scrollbar snap-x scroll-smooth"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="view-watchlist" class="view-panel hidden pt-24 min-h-screen">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-1.5 h-5 bg-[#E50914] rounded-full"></span>
+              <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">My Watchlist</h1>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400">Curated collection of titles you saved for later</p>
+          </div>
+
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-1.5 bg-[#11131A] p-1 rounded-xl border border-white/10">
+              <button class="wl-filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#E50914] text-white" data-filter="all">All</button>
+              <button class="wl-filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white/5 text-zinc-300 hover:text-white" data-filter="movie">Movies</button>
+              <button class="wl-filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white/5 text-zinc-300 hover:text-white" data-filter="series">TV Shows</button>
+            </div>
+
+            <select id="watchlist-sort-select" class="px-3 py-2 bg-[#181B24] border border-white/10 rounded-xl text-xs text-zinc-200 focus:outline-none">
+              <option value="recent">Recently Added</option>
+              <option value="rating">Highest Rated</option>
+              <option value="title">Alphabetical</option>
+            </select>
+
+            <button id="watchlist-clear-all-btn" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 text-xs font-semibold border border-white/10 transition">Clear All</button>
+            <span id="watchlist-count-badge" class="text-xs text-zinc-500 font-semibold ml-auto md:ml-0"></span>
+          </div>
+        </div>
+
+        <div id="watchlist-empty-state" class="hidden text-center py-24 text-zinc-500 text-sm">
+          <svg class="w-12 h-12 mx-auto mb-3 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          <p class="font-bold text-white mb-1">Your Watchlist is empty</p>
+          <p class="text-xs text-zinc-500">Explore movies and TV shows and click "Add to List" to save them here.</p>
+        </div>
+
+        <div id="watchlist-catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6"></div>
+      </div>
+    </div>
+    
+  </main>
+
+  <footer class="mt-20 border-t border-white/10 bg-[#08090D] py-12 text-zinc-500 text-xs text-center">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col items-center gap-2">
+      <span class="font-cinematic font-black text-xl text-white">CINE<span class="text-[#E50914]">PHILE</span></span>
+      <p>© 2026 CINEPHILE UNIVERSE. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
